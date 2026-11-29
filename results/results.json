@@ -1,0 +1,358 @@
+{
+  "原策略": {
+    "metrics": {
+      "final": 542741.2875642787,
+      "total_return": 4.427412875642787,
+      "cagr": 0.1809809065471284,
+      "mdd": -0.19267801164352827,
+      "vol": 0.18761750207580513,
+      "sharpe": 1.0147178786694189,
+      "calmar": 0.9392919565827751,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": "2021-01-27",
+        "clear": "2021-02-25",
+        "cyb_invested": 114234.46692495249,
+        "cyb_proceeds": 220274.3032375429,
+        "div_in_date": "2021-02-25",
+        "div_in_capital": 220274.3032375437,
+        "div_out_date": "2023-09-19",
+        "div_out_capital": 283850.5609738697,
+        "div_pnl": 63576.25773632599,
+        "cyb_pnl": 106039.8363125904,
+        "total_pnl": 169616.0940489164
+      },
+      {
+        "no": 2,
+        "start": "2023-09-19",
+        "stop": "2026-04-16",
+        "half": "2026-05-28",
+        "clear": "2026-07-22",
+        "cyb_invested": 283850.5609738672,
+        "cyb_proceeds": 538920.4205754048,
+        "div_in_date": "2026-07-22",
+        "div_in_capital": 538920.4205754073,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": 3820.866988871363,
+        "cyb_pnl": 255069.85960153758,
+        "total_pnl": 258890.72659040894
+      }
+    ]
+  },
+  "综合策略": {
+    "metrics": {
+      "final": 352430.75557875645,
+      "total_return": 2.5243075557875643,
+      "cagr": 0.1318828572847348,
+      "mdd": -0.17743996032941067,
+      "vol": 0.13942584592155544,
+      "sharpe": 0.9923195177302416,
+      "calmar": 0.7432534195786519,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": "2021-01-27",
+        "clear": "2021-02-25",
+        "cyb_invested": 145389.3215408497,
+        "cyb_proceeds": 202802.90808331379,
+        "div_in_date": "2021-02-25",
+        "div_in_capital": 171648.05346741737,
+        "div_out_date": "2023-09-19",
+        "div_out_capital": 221189.65104275916,
+        "div_pnl": 49541.59757534179,
+        "cyb_pnl": 57413.586542464094,
+        "total_pnl": 106955.18411780588
+      },
+      {
+        "no": 2,
+        "start": "2023-09-19",
+        "stop": "2026-04-16",
+        "half": "2026-05-28",
+        "clear": "2026-07-22",
+        "cyb_invested": 341838.5516115346,
+        "cyb_proceeds": 470598.5641968987,
+        "div_in_date": "2026-07-22",
+        "div_in_capital": 349949.6636281199,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": 2481.0919506365317,
+        "cyb_pnl": 128760.01258536411,
+        "total_pnl": 131241.10453600064
+      }
+    ]
+  },
+  "推荐B": {
+    "metrics": {
+      "final": 506223.4300991815,
+      "total_return": 4.062234300991815,
+      "cagr": 0.1729186890282981,
+      "mdd": -0.2024320834423019,
+      "vol": 0.18094606729439994,
+      "sharpe": 1.0059952120829372,
+      "calmar": 0.8542059444721576,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": "2021-01-27",
+        "clear": "2021-02-25",
+        "cyb_invested": 114234.4669249533,
+        "cyb_proceeds": 212179.25691013463,
+        "div_in_date": "2021-02-25",
+        "div_in_capital": 212179.25691013463,
+        "div_out_date": "2023-09-19",
+        "div_out_capital": 273419.09707920655,
+        "div_pnl": 61239.84016907192,
+        "cyb_pnl": 97944.78998518133,
+        "total_pnl": 159184.63015425325
+      },
+      {
+        "no": 2,
+        "start": "2023-09-19",
+        "stop": "2026-04-16",
+        "half": "2026-05-28",
+        "clear": "2026-07-22",
+        "cyb_invested": 273419.09707920515,
+        "cyb_proceeds": 502659.64669560065,
+        "div_in_date": "2026-07-22",
+        "div_in_capital": 502659.64669560164,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": 3563.783403579844,
+        "cyb_pnl": 229240.5496163955,
+        "total_pnl": 232804.33301997534
+      }
+    ]
+  },
+  "推荐C": {
+    "metrics": {
+      "final": 533588.423741798,
+      "total_return": 4.3358842374179805,
+      "cagr": 0.17900721090948357,
+      "mdd": -0.20243208344230101,
+      "vol": 0.1881588044929063,
+      "sharpe": 1.0030736848963482,
+      "calmar": 0.8842828066851656,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": "2021-01-27",
+        "clear": "2021-02-25",
+        "cyb_invested": 114234.4669249533,
+        "cyb_proceeds": 213977.6856330961,
+        "div_in_date": "2021-02-25",
+        "div_in_capital": 213977.6856330961,
+        "div_out_date": "2023-09-19",
+        "div_out_capital": 275736.5939201051,
+        "div_pnl": 61758.90828700899,
+        "cyb_pnl": 99743.21870814278,
+        "total_pnl": 161502.12699515178
+      },
+      {
+        "no": 2,
+        "start": "2023-09-19",
+        "stop": "2026-04-16",
+        "half": "2026-05-28",
+        "clear": "2026-07-22",
+        "cyb_invested": 275736.5939201032,
+        "cyb_proceeds": 529831.992380054,
+        "div_in_date": "2026-07-22",
+        "div_in_capital": 529831.9923800556,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": 3756.431361742434,
+        "cyb_pnl": 254095.39845995075,
+        "total_pnl": 257851.8298216932
+      }
+    ]
+  },
+  "推荐A": {
+    "metrics": {
+      "final": 438535.6006029481,
+      "total_return": 3.3853560060294807,
+      "cagr": 0.1564780436723654,
+      "mdd": -0.17412875605169653,
+      "vol": 0.16100099613145982,
+      "sharpe": 1.0182880949576751,
+      "calmar": 0.8986341326983874,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": "2021-01-27",
+        "clear": "2021-02-25",
+        "cyb_invested": 110970.62501281106,
+        "cyb_proceeds": 194644.42423135438,
+        "div_in_date": "2021-02-25",
+        "div_in_capital": 197908.2661434966,
+        "div_out_date": "2023-09-19",
+        "div_out_capital": 255029.16836203472,
+        "div_pnl": 57120.9022185381,
+        "cyb_pnl": 83673.79921854332,
+        "total_pnl": 140794.70143708144
+      },
+      {
+        "no": 2,
+        "start": "2023-09-19",
+        "stop": "2026-04-16",
+        "half": "2026-05-28",
+        "clear": "2026-07-22",
+        "cyb_invested": 236812.7991933158,
+        "cyb_proceeds": 417231.96639989025,
+        "div_in_date": "2026-07-22",
+        "div_in_capital": 435448.3355686103,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": 3087.265034337819,
+        "cyb_pnl": 180419.16720657446,
+        "total_pnl": 183506.43224091228
+      }
+    ]
+  },
+  "纯网格": {
+    "metrics": {
+      "final": 139230.55362066804,
+      "total_return": 0.3923055362066805,
+      "cagr": 0.033083548115877326,
+      "mdd": -0.17582826052819112,
+      "vol": 0.06734494973839819,
+      "sharpe": 0.5354979674133803,
+      "calmar": 0.18815830866149605,
+      "years": 10.168377823408624
+    },
+    "rounds": [
+      {
+        "no": 0,
+        "start": null,
+        "stop": null,
+        "half": null,
+        "clear": null,
+        "cyb_invested": 0.0,
+        "cyb_proceeds": 0.0,
+        "div_in_date": "2016-09-26",
+        "div_in_capital": 100000.0,
+        "div_out_date": "2017-07-17",
+        "div_out_capital": 114234.46692495332,
+        "div_pnl": 14234.466924953318,
+        "cyb_pnl": 0.0,
+        "total_pnl": 14234.466924953318
+      },
+      {
+        "no": 1,
+        "start": "2017-07-17",
+        "stop": "2020-07-15",
+        "half": null,
+        "clear": null,
+        "cyb_invested": 166159.22461811392,
+        "cyb_proceeds": 191155.31131382857,
+        "div_in_date": "2017-07-17",
+        "div_in_capital": 114234.46692495332,
+        "div_out_date": null,
+        "div_out_capital": null,
+        "div_pnl": -114234.46692495332,
+        "cyb_pnl": 24996.08669571465,
+        "total_pnl": -89238.38022923867
+      }
+    ]
+  }
+}

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红利比策略 · 实时模拟实盘</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#141b24; --card:#1a2230; --card2:#212b3b;
+    --line:#2a3548; --text:#e6edf3; --muted:#8b97ad; --muted2:#6b7689;
+    --up:#22c55e; --down:#ef4444; --warn:#f59e0b; --accent:#38bdf8;
+    --gold:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+       font-size:14px;line-height:1.5;padding:16px;min-height:100vh}
+  h1{font-size:20px;font-weight:600}
+  h2{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--text);
+     border-left:3px solid var(--accent);padding-left:8px}
+  .header{display:flex;justify-content:space-between;align-items:center;
+          background:linear-gradient(90deg,#1a2230,#141b24);padding:14px 18px;
+          border-radius:10px;border:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap;gap:10px}
+  .header .title{display:flex;align-items:center;gap:10px}
+  .header .dot{width:10px;height:10px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.6s infinite}
+  .header .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .header .meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .stale{color:var(--warn);font-weight:600}
+  .live{color:var(--up)}
+  button.trigger{background:var(--accent);color:#03111c;border:none;padding:7px 14px;border-radius:6px;
+        cursor:pointer;font-weight:600;font-size:12px}
+  button.trigger:hover{filter:brightness(1.1)}
+  button.trigger:disabled{opacity:.5;cursor:not-allowed}
+
+  .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .label{color:var(--muted);font-size:12px;margin-bottom:6px}
+  .card .value{font-size:20px;font-weight:700}
+  .card .value.up{color:var(--up)} .card .value.down{color:var(--down)}
+  .card .sub{font-size:11px;color:var(--muted2);margin-top:4px}
+  @media(max-width:1100px){.cards{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.cards{grid-template-columns:repeat(2,1fr)}}
+
+  .middle{display:grid;grid-template-columns:5fr 7fr;gap:14px;margin-bottom:14px}
+  @media(max-width:900px){.middle{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .ratio-hero{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px}
+  .ratio-hero .big{font-size:44px;font-weight:700;letter-spacing:-1px}
+  .ratio-hero .tag{font-size:11px;padding:3px 8px;border-radius:4px;background:var(--card2);color:var(--muted)}
+  .idx-row{display:flex;gap:18px;margin-bottom:12px;font-size:12px;color:var(--muted)}
+  .idx-row b{color:var(--text);font-size:14px;margin-left:4px}
+  .pct{margin-left:3px;font-weight:600} .pct.up{color:var(--up)} .pct.down{color:var(--down)}
+  .streaks{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:10px 0}
+  .streak .sh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .streak .bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+  .streak .fill{height:100%;border-radius:4px;transition:width .5s}
+  .fill.low{background:var(--up)} .fill.stop{background:var(--warn)} .fill.high{background:var(--down)} .fill.below{background:var(--accent)}
+  .streak.done .sh{color:var(--text)}
+  .hint{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+        font-size:13px;color:var(--text);margin-top:8px;line-height:1.6}
+  .hint b{color:var(--accent)}
+  .phase-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:600}
+  .phase-WAIT{background:#1e3a5f;color:#7dd3fc}
+  .phase-CYB{background:#14532d;color:#86efac}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;background:var(--card2);position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .act{font-weight:600}
+  .act.buy{color:var(--up)} .act.sell{color:var(--down)} .act.info{color:var(--muted)}
+  .trade-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .empty{color:var(--muted2);text-align:center;padding:30px;font-size:13px}
+
+  .chart-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .chart-box .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .chart-box .chart-head .legend{font-size:11px;color:var(--muted)}
+  .chart-box .chart-head .legend span{margin-left:14px}
+  .chart{width:100%;height:340px}
+  .chart.small{height:220px}
+  .foot{text-align:center;color:var(--muted2);font-size:11px;padding:14px 0 4px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">
+    <div class="dot"></div>
+    <div>
+      <h1>红利比策略 · 实时模拟实盘</h1>
+      <div class="sub">创业板指 399006 / 中证红利 000922 &nbsp;|&nbsp; 交易标的：创业板ETF 159915</div>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="quoteStatus" class="live">● 实时</span>
+    <span id="quoteTime">--</span>
+    <button class="trigger" id="btnTrigger" onclick="doTrigger()">手动触发今日交易</button>
+  </div>
+</div>
+
+<!-- 账户概览 -->
+<div class="cards" id="cards">
+  <div class="card"><div class="label">总资产</div><div class="value" id="kTotal">--</div><div class="sub" id="kInit">初始 --</div></div>
+  <div class="card"><div class="label">持仓市值</div><div class="value" id="kPos">--</div><div class="sub" id="kShares">-- 份</div></div>
+  <div class="card"><div class="label">可用现金</div><div class="value" id="kCash">--</div><div class="sub">ETF 价 <span id="kEtf">--</span></div></div>
+  <div class="card"><div class="label">累计收益</div><div class="value" id="kRet">--</div><div class="sub" id="kRetAmt">--</div></div>
+  <div class="card"><div class="label">当日收益</div><div class="value" id="kDay">--</div><div class="sub">最近执行 <span id="kLast">--</span></div></div>
+  <div class="card"><div class="label">当前阶段</div><div class="value" id="kPhase" style="font-size:18px">--</div><div class="sub">第 <span id="kRound">0</span> 轮</div></div>
+</div>
+
+<div class="middle">
+  <!-- 信号面板 -->
+  <div class="panel">
+    <h2>红利比信号</h2>
+    <div class="ratio-hero">
+      <div class="big" id="rBig">--</div>
+      <div class="tag" id="rTag">--</div>
+    </div>
+    <div class="idx-row">
+      <span>创业板指 <b id="rCyb">--</b><span class="pct" id="rCybPct"></span></span>
+      <span>中证红利 <b id="rDiv">--</b><span class="pct" id="rDivPct"></span></span>
+    </div>
+    <div class="streaks">
+      <div class="streak" id="sk-low"><div class="sh"><span>低于 0.40（建仓）</span><span><b id="n-low">0</b>/5 日</span></div><div class="bar"><div class="fill low" id="f-low" style="width:0"></div></div></div>
+      <div class="streak" id="sk-stop"><div class="sh"><span>高于 0.60（停买）</span><span><b id="n-stop">0</b>/5 日</span></div><div class="bar"><div class="fill stop" id="f-stop" style="width:0"></div></div></div>
+      <div class="streak" id="sk-high"><div class="sh"><span>高于 0.70（减半）</span><span><b id="n-high">0</b>/5 日</span></div><div class="bar"><div class="fill high" id="f-high" style="width:0"></div></div></div>
+      <div class="streak" id="sk-below"><div class="sh"><span>回落到 0.70 以下（清仓）</span><span><b id="n-below">0</b>/5 日</span></div><div class="bar"><div class="fill below" id="f-below" style="width:0"></div></div></div>
+    </div>
+    <div class="hint" id="rHint">加载中…</div>
+  </div>
+
+  <!-- 交易记录 -->
+  <div class="panel">
+    <h2>交易记录</h2>
+    <div class="trade-wrap" id="tradeWrap"><div class="empty">暂无记录</div></div>
+  </div>
+</div>
+
+<!-- 红利比图表 -->
+<div class="chart-box">
+  <div class="chart-head">
+    <h2 style="margin:0;border:none;padding:0">创业板指 / 中证红利 比值走势</h2>
+    <div class="legend">
+      <span>━ 比值</span>
+      <span style="color:var(--up)">▲ 买入</span>
+      <span style="color:var(--down)">▼ 卖出</span>
+      <span>┄ 阈值 0.40 / 0.60 / 0.70</span>
+    </div>
+  </div>
+  <div id="chartRatio" class="chart"></div>
+</div>
+
+<!-- 净值曲线 -->
+<div class="chart-box">
+  <div class="chart-head">
+    <h2 style="margin:0;border:none;padding:0">账户净值曲线</h2>
+    <div class="legend" id="eqLegend"></div>
+  </div>
+  <div id="chartEquity" class="chart small"></div>
+</div>
+
+<div class="foot">数据来源：东方财富实时行情 · 状态持久化于本地 data/live.db · 每日 14:50 自动执行（交易日）· 仅供策略演示，非投资建议</div>
+
+<script>
+/* ---- ECharts 加载（国内 CDN 多重兜底）---- */
+var CDNS = [
+  "https://cdn.staticfile.net/echarts/5.4.3/echarts.min.js",
+  "https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js",
+  "https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"
+];
+var chartRatio = null, chartEquity = null, APP_READY = false;
+
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    var s=document.createElement('script'); s.src=src; s.async=true;
+    s.onload=()=>res(); s.onerror=()=>rej();
+    document.head.appendChild(s);
+  });
+}
+async function tryLoadEcharts(i){
+  if(i>=CDNS.length){ document.getElementById('chartRatio').innerHTML='<div class="empty">ECharts 图表库加载失败，请检查网络后刷新</div>'; return; }
+  try{ await loadScript(CDNS[i]); APP_READY=true; initCharts(); refreshAll(); }
+  catch(e){ tryLoadEcharts(i+1); }
+}
+
+/* ---- 工具 ---- */
+function fmt(n,d){ if(n===null||n===undefined||isNaN(n)) return '--'; return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function pctEl(v){ if(v===null||v===undefined||isNaN(v)) return ''; var s=(v>=0?'+':'')+v.toFixed(2)+'%'; return '<span class="pct '+(v>=0?'up':'down')+'">'+s+'</span>'; }
+function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+
+function zoneOf(ratio,t){
+  if(ratio==null) return {name:'--',color:'#8b97ad'};
+  if(ratio<t.r_low) return {name:'< '+t.r_low+' 建仓区',color:'var(--up)'};
+  if(ratio<t.r_stop) return {name:t.r_low+' ~ '+t.r_stop+' 持有/定投',color:'var(--gold)'};
+  if(ratio<t.r_high) return {name:t.r_stop+' ~ '+t.r_high+' 警戒',color:'var(--warn)'};
+  return {name:'> '+t.r_high+' 止盈区',color:'var(--down)'};
+}
+
+/* ---- 渲染面板 ---- */
+function renderDashboard(d){
+  var t=d.thresholds;
+  setText('kTotal', fmt(d.total,2));
+  setText('kInit','初始 '+fmt(d.init_capital,0));
+  setText('kPos', fmt(d.position_value,2));
+  setText('kShares', fmt(d.shares,2));
+  setText('kCash', fmt(d.cash,2));
+  setText('kEtf', fmt(d.etf_price,3));
+  var ret=d.total_return;
+  var retEl=document.getElementById('kRet'); retEl.textContent=(ret>=0?'+':'')+fmt(ret,2)+'%'; retEl.className='value '+(ret>=0?'up':'down');
+  var amt=d.total-d.init_capital;
+  setText('kRetAmt',(amt>=0?'+':'')+fmt(amt,2));
+  var day=d.day_return;
+  var dayEl=document.getElementById('kDay'); dayEl.textContent=(day>=0?'+':'')+fmt(day,2)+'%'; dayEl.className='value '+(day>=0?'up':'down');
+  setText('kLast', d.last_date||'未执行');
+  var ph=document.getElementById('kPhase'); ph.textContent=d.phase_label; ph.className='phase-badge phase-'+d.phase;
+  setText('kRound', d.round_no);
+
+  // 信号
+  var r=d.ratio;
+  setText('rBig', r==null?'--':r.toFixed(4));
+  var z=zoneOf(r,t); var tag=document.getElementById('rTag'); tag.textContent=z.name; tag.style.color=z.color;
+  setText('rCyb', fmt(d.cyb,2)); setText('rDiv', fmt(d.div,2));
+  document.getElementById('rCybPct').innerHTML=pctEl(d.cyb_pct);
+  document.getElementById('rDivPct').innerHTML=pctEl(d.div_pct);
+
+  var sk=d.streaks, c=t.confirm;
+  [['low','r_low'],['stop','r_stop'],['high','r_high'],['below','r_high']].forEach(function(p){
+    var key=p[0], n=sk[key]||0;
+    setText('n-'+key, n);
+    var f=document.getElementById('f-'+key); f.style.width=Math.min(100,n/c*100)+'%';
+    var box=document.getElementById('sk-'+key); box.classList.toggle('done', n>=c);
+  });
+  setText('rHint', d.hint);
+  document.getElementById('rHint').innerHTML = (d.hint||'').replace(/(\d+\.?\d*)/g,'<b>$1</b>');
+
+  setText('quoteTime', d.quote_time||'');
+  var st=document.getElementById('quoteStatus');
+  if(d.stale){ st.textContent='● 数据延迟'; st.className='stale'; } else { st.textContent='● 实时'; st.className='live'; }
+}
+
+function renderTrades(list){
+  var wrap=document.getElementById('tradeWrap');
+  if(!list||!list.length){ wrap.innerHTML='<div class="empty">暂无交易记录</div>'; return; }
+  var h='<table><thead><tr><th>日期</th><th>轮</th><th>动作</th><th class="num">比值</th><th class="num">金额</th><th class="num">份额</th><th>说明</th></tr></thead><tbody>';
+  list.forEach(function(t){
+    var cls=/买入|开启/.test(t.action)?'buy':(/止盈|清仓/.test(t.action)?'sell':'info');
+    h+='<tr><td>'+(t.date||'')+'</td><td>'+(t.round_no??'')+'</td>'
+      +'<td class="act '+cls+'">'+(t.action||'')+'</td>'
+      +'<td class="num">'+(t.ratio==null?'-':t.ratio.toFixed(4))+'</td>'
+      +'<td class="num">'+(t.amount==null?'-':fmt(t.amount,2))+'</td>'
+      +'<td class="num">'+(t.shares==null?'-':fmt(t.shares,2))+'</td>'
+      +'<td style="color:var(--muted);font-size:11px">'+(t.note||'')+'</td></tr>';
+  });
+  h+='</tbody></table>'; wrap.innerHTML=h;
+}
+
+/* ---- 图表 ---- */
+function initCharts(){
+  chartRatio = echarts.init(document.getElementById('chartRatio'),'dark');
+  chartEquity = echarts.init(document.getElementById('chartEquity'),'dark');
+  window.addEventListener('resize',function(){ chartRatio.resize(); chartEquity.resize(); });
+}
+
+function renderRatio(data){
+  if(!chartRatio) return;
+  var hist=data.history||[], rt=data.realtime||{}, today=data.today, t=data.thresholds;
+  var pts=[];
+  hist.forEach(function(h){ if(h.ratio!=null) pts.push([h.date, +h.ratio]); });
+  if(rt.ratio!=null){
+    if(pts.length && pts[pts.length-1][0]===today) pts[pts.length-1][1]=+rt.ratio;
+    else pts.push([today, +rt.ratio]);
+  }
+  var buyPts=[], sellPts=[];
+  (data.trades||[]).forEach(function(tr){
+    if(!tr.date||tr.ratio==null) return;
+    if(/买入|开启/.test(tr.action)) buyPts.push({coord:[tr.date,+tr.ratio],value:'买'});
+    else if(/止盈|清仓/.test(tr.action)) sellPts.push({coord:[tr.date,+tr.ratio],value:'卖'});
+  });
+  var lastMark=[];
+  if(rt.ratio!=null && pts.length) lastMark.push({coord:pts[pts.length-1], value:rt.ratio.toFixed(4)});
+
+  chartRatio.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'axis',axisPointer:{type:'cross'},
+      formatter:function(p){ if(!p||!p.length) return ''; var x=p[0].axisValue; var s=x+'<br/>'; p.forEach(function(it){ s+=it.marker+it.seriesName+': <b>'+it.value[1].toFixed(4)+'</b><br/>'; }); return s; }},
+    grid:{left:55,right:30,top:30,bottom:55},
+    xAxis:{type:'time',axisLine:{lineStyle:{color:'#3a4556'}},splitLine:{show:false},axisLabel:{color:'#8b97ad'}},
+    yAxis:{type:'value',scale:true,axisLine:{show:false},axisLabel:{color:'#8b97ad'},splitLine:{lineStyle:{color:'#1e2738'}}},
+    dataZoom:[{type:'inside'},{type:'slider',height:18,bottom:8,backgroundColor:'#1a2230',fillerColor:'rgba(56,189,248,0.15)',borderColor:'#2a3548',textStyle:{color:'#8b97ad'}}],
+    series:[{
+      name:'红利比', type:'line', data:pts, smooth:true, symbol:'none',
+      lineStyle:{color:'#fbbf24',width:2},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(251,191,36,0.25)'},{offset:1,color:'rgba(251,191,36,0)'}]}},
+      markLine:{silent:true,symbol:'none',lineStyle:{type:'dashed',width:1},
+        data:[
+          {yAxis:t.r_low,name:'<'+t.r_low+' 建仓',lineStyle:{color:'#22c55e'},label:{formatter:'< '+t.r_low+' 建仓',color:'#22c55e',position:'insideEndTop'}},
+          {yAxis:t.r_stop,name:'>'+t.r_stop+' 停买',lineStyle:{color:'#f59e0b'},label:{formatter:'> '+t.r_stop+' 停买',color:'#f59e0b',position:'insideEndTop'}},
+          {yAxis:t.r_high,name:'>'+t.r_high+' 减半',lineStyle:{color:'#ef4444'},label:{formatter:'> '+t.r_high+' 减半',color:'#ef4444',position:'insideEndTop'}}
+        ]},
+      markPoint:{symbol:'pin',symbolSize:34,
+        data:buyPts.map(function(p){return {coord:p.coord,value:p.value,itemStyle:{color:'#22c55e'},label:{color:'#fff',fontSize:10}};})
+              .concat(sellPts.map(function(p){return {coord:p.coord,value:p.value,itemStyle:{color:'#ef4444'},label:{color:'#fff',fontSize:10}};}))
+              .concat(lastMark.map(function(p){return {coord:p.coord,value:p.value,symbolSize:46,itemStyle:{color:'#38bdf8'},label:{color:'#fff',fontSize:10,fontWeight:'bold'}};}))
+      }
+    }]
+  });
+}
+
+function renderEquity(list){
+  if(!chartEquity) return;
+  var leg=document.getElementById('eqLegend');
+  if(!list||!list.length){ leg.innerHTML='暂无净值数据（首次交易后生成）'; chartEquity.clear(); chartEquity.setOption({title:{text:'暂无净值数据',left:'center',top:'center',textStyle:{color:'#6b7689',fontSize:13}}}); return; }
+  var pts=list.map(function(e){return [e.date, +e.total];});
+  var last=list[list.length-1], init=list[0].total;
+  leg.innerHTML='最新 <b style="color:var(--text)">'+fmt(last.total,2)+'</b> · 阶段 <b style="color:var(--accent)">'+last.phase+'</b>';
+  chartEquity.setOption({
+    backgroundColor:'transparent',
+    tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/>净值: <b>'+fmt(p[0].value[1],2)+'</b>';}},
+    grid:{left:60,right:20,top:15,bottom:30},
+    xAxis:{type:'time',axisLine:{lineStyle:{color:'#3a4556'}},axisLabel:{color:'#8b97ad'}},
+    yAxis:{type:'value',scale:true,axisLabel:{color:'#8b97ad'},splitLine:{lineStyle:{color:'#1e2738'}}},
+    series:[{name:'净值',type:'line',data:pts,smooth:true,symbol:'none',
+      lineStyle:{color:'#38bdf8',width:2},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(56,189,248,0.3)'},{offset:1,color:'rgba(56,189,248,0)'}]}}}]
+  });
+}
+
+/* ---- 拉取 ---- */
+function getJSON(url){ return fetch(url,{cache:'no-store'}).then(r=>r.json()); }
+
+function refreshAll(){
+  getJSON('/api/dashboard').then(renderDashboard).catch(e=>console.warn('dashboard',e));
+  getJSON('/api/ratio').then(renderRatio).catch(e=>console.warn('ratio',e));
+  getJSON('/api/trades').then(renderTrades).catch(e=>console.warn('trades',e));
+  getJSON('/api/equity').then(renderEquity).catch(e=>console.warn('equity',e));
+}
+
+function doTrigger(){
+  var btn=document.getElementById('btnTrigger'); btn.disabled=true; btn.textContent='执行中…';
+  getJSON('/api/trigger').then(function(res){
+    var msg = res && res.reason ? res.reason : ('触发结果：'+JSON.stringify(res));
+    alert(msg);
+    refreshAll();
+    setTimeout(refreshAll, 8000);   // 后台执行需几秒，稍后再刷一次抓取结果
+  }).catch(e=>alert('触发失败：'+e)).finally(()=>{ btn.disabled=false; btn.textContent='手动触发今日交易'; });
+}
+
+/* 启动 */
+tryLoadEcharts(0);
+setInterval(function(){
+  getJSON('/api/dashboard').then(renderDashboard).catch(()=>{});
+  getJSON('/api/ratio').then(renderRatio).catch(()=>{});
+}, 10000);
+setInterval(function(){
+  getJSON('/api/trades').then(renderTrades).catch(()=>{});
+  getJSON('/api/equity').then(renderEquity).catch(()=>{});
+}, 30000);
+</script>
+</body>
+</html>
